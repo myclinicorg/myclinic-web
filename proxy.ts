@@ -23,6 +23,12 @@ export default async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL('/painel', req.nextUrl));
   }
 
+  if (isProtectedRoute) {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set('x-callback-url', path + req.nextUrl.search);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   return NextResponse.next();
 }
 

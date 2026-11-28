@@ -1,9 +1,19 @@
 import 'server-only';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
 import { api } from '@/app/lib/api';
 import { getSessionToken } from '@/app/lib/session';
+
+export async function redirectToSessionExpired(): Promise<never> {
+  const callbackUrl = (await headers()).get('x-callback-url');
+  redirect(
+    callbackUrl
+      ? `/sessao-expirada?callbackUrl=${encodeURIComponent(callbackUrl)}`
+      : '/sessao-expirada',
+  );
+}
 
 export const verifySession = cache(async () => {
   const token = await getSessionToken();
@@ -18,7 +28,7 @@ export const getCurrentUser = cache(async () => {
   await connection();
   const { data, response } = await api.GET('/me');
   if (response.status === 401) {
-    redirect('/sessao-expirada');
+    await redirectToSessionExpired();
   }
   if (!data) {
     throw new Error('Falha ao carregar o usuário.');
