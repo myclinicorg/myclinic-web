@@ -324,7 +324,10 @@ export async function fetchAppointmentById(id: string) {
   if (!data) {
     handleFailure(response, 'Falha ao carregar o atendimento.');
   }
-  return data;
+  return {
+    ...data,
+    started: new Date(data.startsAt).getTime() <= Date.now(),
+  };
 }
 
 const MONTH_SHORT = [

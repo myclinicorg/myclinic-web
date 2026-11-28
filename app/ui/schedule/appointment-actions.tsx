@@ -150,30 +150,45 @@ export default function AppointmentActions({
   id,
   status,
   patient,
+  started,
 }: {
   id: string;
   status: AppointmentStatus;
   patient: string;
+  started: boolean;
 }) {
   if (status !== 'SCHEDULED' && status !== 'CONFIRMED') {
     return null;
   }
   return (
-    <div className="flex flex-wrap items-start gap-3">
-      <CancelButton id={id} patient={patient} />
-      <NoShowButton id={id} patient={patient} />
-      <Link
-        href={`/painel/agenda/${id}/remarcar`}
-        className={buttonClasses({ hierarchy: 'secondary', color: 'gray' })}
-      >
-        <RiCalendarScheduleLine aria-hidden />
-        Remarcar
-      </Link>
-      {status === 'SCHEDULED' && <ConfirmButton id={id} />}
-      <Link href={`/painel/agenda/${id}/concluir`} className={buttonClasses()}>
-        <RiCheckDoubleLine aria-hidden />
-        Concluir
-      </Link>
+    <div className="flex flex-col gap-2 lg:items-end">
+      <div className="flex flex-wrap items-start gap-3">
+        <CancelButton id={id} patient={patient} />
+        {started && <NoShowButton id={id} patient={patient} />}
+        <Link
+          href={`/painel/agenda/${id}/remarcar`}
+          className={buttonClasses({ hierarchy: 'secondary', color: 'gray' })}
+        >
+          <RiCalendarScheduleLine aria-hidden />
+          Remarcar
+        </Link>
+        {status === 'SCHEDULED' && <ConfirmButton id={id} />}
+        {started && (
+          <Link
+            href={`/painel/agenda/${id}/concluir`}
+            className={buttonClasses()}
+          >
+            <RiCheckDoubleLine aria-hidden />
+            Concluir
+          </Link>
+        )}
+      </div>
+      {!started && (
+        <p className="text-body-s text-neutral-600">
+          Concluir e registrar falta ficam disponíveis a partir do horário do
+          atendimento.
+        </p>
+      )}
     </div>
   );
 }

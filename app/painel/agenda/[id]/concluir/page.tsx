@@ -19,8 +19,8 @@ async function Complete({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
   if (
-    appointment.status !== 'SCHEDULED' &&
-    appointment.status !== 'CONFIRMED'
+    !appointment.started ||
+    (appointment.status !== 'SCHEDULED' && appointment.status !== 'CONFIRMED')
   ) {
     redirect(`/painel/agenda/${id}`);
   }

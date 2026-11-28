@@ -70,7 +70,7 @@ function Row({
 export function AppointmentHeader({
   appointment,
 }: {
-  appointment: AppointmentDetail;
+  appointment: AppointmentDetail & { started: boolean };
 }) {
   const status = APPOINTMENT_STATUS[appointment.status];
   return (
@@ -94,6 +94,7 @@ export function AppointmentHeader({
         id={appointment.id}
         status={appointment.status}
         patient={appointment.patient.fullName}
+        started={appointment.started}
       />
     </div>
   );
