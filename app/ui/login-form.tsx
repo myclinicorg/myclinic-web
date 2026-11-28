@@ -1,13 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useActionState } from 'react';
 import { authenticate } from '@/app/lib/actions';
 import { AuthFooter } from '@/app/ui/auth-card';
 import { Button } from '@/app/ui/button';
 import { TextField } from '@/app/ui/form-fields';
 import FormMessage from '@/app/ui/form-message';
 import PasswordField from '@/app/ui/password-field';
+
+function RedirectToInput() {
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/painel';
+  return <input type="hidden" name="redirectTo" value={callbackUrl} />;
+}
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(
@@ -46,6 +53,9 @@ export default function LoginForm() {
             Esqueceu a senha?
           </Link>
         </div>
+        <Suspense>
+          <RedirectToInput />
+        </Suspense>
         <FormMessage>{state?.message}</FormMessage>
       </div>
       <Button type="submit" size="l" className="w-full" disabled={isPending}>

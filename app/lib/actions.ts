@@ -81,7 +81,11 @@ export async function authenticate(
 
   await createSession(session.token, session.expires);
   const { data: user } = await api.GET('/me');
-  redirect(user?.clinicId === null ? '/painel/clinica' : '/painel');
+  if (user?.clinicId === null) {
+    redirect('/painel/clinica');
+  }
+  const redirectTo = String(formData.get('redirectTo') ?? '');
+  redirect(/^\/painel(\/|\?|$)/.test(redirectTo) ? redirectTo : '/painel');
 }
 
 export async function signup(
