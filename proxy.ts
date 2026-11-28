@@ -14,11 +14,19 @@ export default async function proxy(req: NextRequest) {
   const hasSession = req.cookies.has(SESSION_COOKIE);
 
   if (isProtectedRoute && !hasSession) {
-    return NextResponse.redirect(new URL('/entrar', req.nextUrl));
+    const url = new URL('/entrar', req.nextUrl);
+    url.searchParams.set('callbackUrl', path + req.nextUrl.search);
+    return NextResponse.redirect(url);
   }
 
   if (isPublicRoute && hasSession) {
     return NextResponse.redirect(new URL('/painel', req.nextUrl));
+  }
+
+  if (isProtectedRoute) {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set('x-callback-url', path + req.nextUrl.search);
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   return NextResponse.next();

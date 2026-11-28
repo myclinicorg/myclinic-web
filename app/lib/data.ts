@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
 import { api } from '@/app/lib/api';
+import { redirectToSessionExpired } from '@/app/lib/dal';
 import type {
   Appointment,
   AppointmentStatus,
@@ -26,9 +27,12 @@ import { currentMonthRange, toSaoPauloIso } from '@/app/lib/utils';
 
 export const ITEMS_PER_PAGE = 10;
 
-function handleFailure(response: Response, message: string): never {
+async function handleFailure(
+  response: Response,
+  message: string,
+): Promise<never> {
   if (response.status === 401) {
-    redirect('/sessao-expirada');
+    await redirectToSessionExpired();
   }
   if (response.status === 403) {
     redirect('/painel/clinica');
@@ -40,7 +44,7 @@ export async function fetchClinic() {
   await connection();
   const { data, response } = await api.GET('/clinic');
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os dados da clínica.');
+    return handleFailure(response, 'Falha ao carregar os dados da clínica.');
   }
   return data;
 }
@@ -60,7 +64,7 @@ export const fetchFilteredPatients = cache(async function fetchFilteredPatients(
     },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os pacientes.');
+    return handleFailure(response, 'Falha ao carregar os pacientes.');
   }
   return data;
 });
@@ -74,7 +78,7 @@ export async function fetchPatientById(id: string) {
     return null;
   }
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o paciente.');
+    return handleFailure(response, 'Falha ao carregar o paciente.');
   }
   return data;
 }
@@ -94,7 +98,7 @@ export const fetchFilteredServices = cache(async function fetchFilteredServices(
     },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os serviços.');
+    return handleFailure(response, 'Falha ao carregar os serviços.');
   }
   return data;
 });
@@ -108,7 +112,7 @@ export async function fetchServiceById(id: string) {
     return null;
   }
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o serviço.');
+    return handleFailure(response, 'Falha ao carregar o serviço.');
   }
   return data;
 }
@@ -123,7 +127,7 @@ async function countAppointments(query: {
     params: { query: { ...query, page: 1, pageSize: 1 } },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os atendimentos.');
+    return handleFailure(response, 'Falha ao carregar os atendimentos.');
   }
   return data.meta.total;
 }
@@ -163,10 +167,10 @@ export const fetchServiceStats = cache(async function fetchServiceStats() {
     }),
   ]);
   if (!active.data) {
-    handleFailure(active.response, 'Falha ao carregar os serviços.');
+    return handleFailure(active.response, 'Falha ao carregar os serviços.');
   }
   if (!inactive.data) {
-    handleFailure(inactive.response, 'Falha ao carregar os serviços.');
+    return handleFailure(inactive.response, 'Falha ao carregar os serviços.');
   }
   const services = active.data.data;
   const average = (values: number[]) =>
@@ -191,7 +195,7 @@ export async function fetchPatientAppointments(patientId: string) {
     params: { query: { patientId, page: 1, pageSize: 100 } },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os atendimentos.');
+    return handleFailure(response, 'Falha ao carregar os atendimentos.');
   }
   const now = Date.now();
   return data.data.toReversed().map((appointment) => ({
@@ -215,7 +219,7 @@ async function fetchAppointmentsBetween(
       params: { query: { from, to, ...filters, page, pageSize: 100 } },
     });
     if (!data) {
-      handleFailure(response, 'Falha ao carregar a agenda.');
+      return handleFailure(response, 'Falha ao carregar a agenda.');
     }
     appointments.push(...data.data);
     if (page >= data.meta.totalPages) break;
@@ -285,7 +289,7 @@ export async function fetchBookingOptions() {
     }),
   ]);
   if (!services.data) {
-    handleFailure(services.response, 'Falha ao carregar os serviços.');
+    return handleFailure(services.response, 'Falha ao carregar os serviços.');
   }
   return { rules, patients, services: services.data.data };
 }
@@ -305,7 +309,7 @@ async function fetchAllPatients() {
       params: { query: { page, pageSize: 100 } },
     });
     if (!data) {
-      handleFailure(response, 'Falha ao carregar os pacientes.');
+      return handleFailure(response, 'Falha ao carregar os pacientes.');
     }
     patients.push(...data.data);
     if (page >= data.meta.totalPages) break;
@@ -322,9 +326,12 @@ export async function fetchAppointmentById(id: string) {
     return null;
   }
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o atendimento.');
+    return handleFailure(response, 'Falha ao carregar o atendimento.');
   }
-  return data;
+  return {
+    ...data,
+    started: new Date(data.startsAt).getTime() <= Date.now(),
+  };
 }
 
 const MONTH_SHORT = [
@@ -347,7 +354,7 @@ async function fetchSummary(from?: string, to?: string) {
     params: { query: { from, to } },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o caixa.');
+    return handleFailure(response, 'Falha ao carregar o caixa.');
   }
   return data;
 }
@@ -390,7 +397,7 @@ export async function fetchOverview() {
     }),
   ]);
   if (!lowStock.data) {
-    handleFailure(lowStock.response, 'Falha ao carregar o estoque.');
+    return handleFailure(lowStock.response, 'Falha ao carregar o estoque.');
   }
 
   const open = week.filter(
@@ -448,7 +455,7 @@ async function countTransactions(query: {
     params: { query: { ...query, page: 1, pageSize: 1 } },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar os lançamentos.');
+    return handleFailure(response, 'Falha ao carregar os lançamentos.');
   }
   return data.meta.total;
 }
@@ -469,7 +476,7 @@ export const fetchFilteredTransactions = cache(
       },
     });
     if (!data) {
-      handleFailure(response, 'Falha ao carregar os lançamentos.');
+      return handleFailure(response, 'Falha ao carregar os lançamentos.');
     }
     return data;
   },
@@ -507,7 +514,7 @@ export async function fetchTransactionById(id: string) {
     return null;
   }
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o lançamento.');
+    return handleFailure(response, 'Falha ao carregar o lançamento.');
   }
   return data;
 }
@@ -544,7 +551,7 @@ export const fetchFilteredSupplies = cache(async function fetchFilteredSupplies(
     },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o estoque.');
+    return handleFailure(response, 'Falha ao carregar o estoque.');
   }
   return data;
 });
@@ -556,7 +563,7 @@ async function fetchAllSupplies(active: 'true' | 'false') {
       params: { query: { active, page, pageSize: 100 } },
     });
     if (!data) {
-      handleFailure(response, 'Falha ao carregar o estoque.');
+      return handleFailure(response, 'Falha ao carregar o estoque.');
     }
     supplies.push(...data.data);
     if (page >= data.meta.totalPages) break;
@@ -595,7 +602,7 @@ export async function fetchSupplyById(id: string) {
     return null;
   }
   if (!data) {
-    handleFailure(response, 'Falha ao carregar o insumo.');
+    return handleFailure(response, 'Falha ao carregar o insumo.');
   }
   return data;
 }
@@ -606,7 +613,7 @@ export async function fetchSupplyMovements(id: string) {
     params: { path: { id }, query: { page: 1, pageSize: 50 } },
   });
   if (!data) {
-    handleFailure(response, 'Falha ao carregar as movimentações.');
+    return handleFailure(response, 'Falha ao carregar as movimentações.');
   }
   return data;
 }
