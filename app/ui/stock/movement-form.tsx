@@ -15,6 +15,7 @@ import FormMessage from '@/app/ui/form-message';
 import NumberStepper from '@/app/ui/number-stepper';
 import OptionCard from '@/app/ui/option-card';
 import Switch from '@/app/ui/switch';
+import MaskedField from '@/app/ui/masked-field';
 
 export default function MovementForm({ supply }: { supply: Supply }) {
   const [state, formAction, isPending] = useActionState<
@@ -71,12 +72,13 @@ export default function MovementForm({ supply }: { supply: Supply }) {
       />
       {type === 'IN' && (
         <>
-          <TextField
+          <MaskedField
+            mask="currency"
             id="unitCost"
             name="unitCost"
             label="Custo unitário (opcional)"
             placeholder="0,00"
-            inputMode="decimal"
+            inputMode="numeric"
             iconLeft={<span className="text-body-s text-neutral-600">R$</span>}
             defaultValue={
               values?.unitCost ??

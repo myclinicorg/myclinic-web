@@ -14,6 +14,7 @@ import { TextareaField, TextField } from '@/app/ui/form-fields';
 import FormMessage from '@/app/ui/form-message';
 import FormSection from '@/app/ui/form-section';
 import Switch from '@/app/ui/switch';
+import MaskedField from '@/app/ui/masked-field';
 
 type Values = Partial<Record<SupplyField, string>>;
 
@@ -94,12 +95,13 @@ export default function SupplyForm({ supply }: { supply?: Supply }) {
             defaultValue={values.minQuantity}
             errors={errors?.minQuantity}
           />
-          <TextField
+          <MaskedField
+            mask="currency"
             id="unitCost"
             name="unitCost"
             label="Custo unitário (opcional)"
             placeholder="0,00"
-            inputMode="decimal"
+            inputMode="numeric"
             iconLeft={<span className="text-body-s text-neutral-600">R$</span>}
             defaultValue={values.unitCost}
             errors={errors?.unitCost}

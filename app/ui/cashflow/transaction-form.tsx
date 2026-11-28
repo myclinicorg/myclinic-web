@@ -22,6 +22,7 @@ import FormMessage from '@/app/ui/form-message';
 import FormSection from '@/app/ui/form-section';
 import OptionCard from '@/app/ui/option-card';
 import Switch from '@/app/ui/switch';
+import MaskedField from '@/app/ui/masked-field';
 
 type Values = Partial<Record<TransactionField, string>>;
 
@@ -140,12 +141,13 @@ export default function TransactionForm({
         description="O caixa do mês considera a data de vencimento."
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+          <MaskedField
+            mask="currency"
             id="amount"
             name="amount"
             label="Valor (R$)"
             placeholder="0,00"
-            inputMode="decimal"
+            inputMode="numeric"
             iconLeft={<span className="text-body-s text-neutral-600">R$</span>}
             defaultValue={values.amount}
             errors={errors?.amount}

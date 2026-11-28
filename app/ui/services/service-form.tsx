@@ -14,6 +14,7 @@ import { TextareaField, TextField } from '@/app/ui/form-fields';
 import FormMessage from '@/app/ui/form-message';
 import FormSection from '@/app/ui/form-section';
 import Switch from '@/app/ui/switch';
+import MaskedField from '@/app/ui/masked-field';
 
 type Values = Partial<Record<ServiceField, string>>;
 
@@ -70,12 +71,13 @@ export default function ServiceForm({ service }: { service?: Service }) {
         description="Usados ao agendar e ao concluir o atendimento."
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+          <MaskedField
+            mask="currency"
             id="price"
             name="price"
             label="Preço (R$)"
             placeholder="0,00"
-            inputMode="decimal"
+            inputMode="numeric"
             iconLeft={<span className="text-body-s text-neutral-600">R$</span>}
             defaultValue={values.price}
             errors={errors?.price}

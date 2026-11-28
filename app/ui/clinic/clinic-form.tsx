@@ -21,6 +21,7 @@ import FormSection from '@/app/ui/form-section';
 import ProgressBar from '@/app/ui/progress-bar';
 import Stepper from '@/app/ui/stepper';
 import { TabButtons } from '@/app/ui/tabs';
+import MaskedField from '@/app/ui/masked-field';
 
 type Values = Partial<Record<ClinicField, string>>;
 type Errors = Partial<Record<ClinicField, string[]>>;
@@ -121,7 +122,8 @@ function DetailsFields({
           errors={errors?.name}
           required
         />
-        <TextField
+        <MaskedField
+          mask="cnpj"
           id="cnpj"
           name="cnpj"
           label="CNPJ"
@@ -131,7 +133,8 @@ function DetailsFields({
           errors={errors?.cnpj}
           required
         />
-        <TextField
+        <MaskedField
+          mask="phone"
           id="phone"
           name="phone"
           type="tel"

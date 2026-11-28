@@ -18,6 +18,7 @@ import { Button, buttonClasses } from '@/app/ui/button';
 import { SelectField, TextareaField, TextField } from '@/app/ui/form-fields';
 import FormMessage from '@/app/ui/form-message';
 import FormSection from '@/app/ui/form-section';
+import MaskedField from '@/app/ui/masked-field';
 
 type Values = Partial<Record<PatientField, string>>;
 
@@ -72,7 +73,8 @@ export default function PatientForm({ patient }: { patient?: Patient }) {
           required
         />
         <div className="grid gap-4 sm:grid-cols-3">
-          <TextField
+          <MaskedField
+            mask="cpf"
             id="cpf"
             name="cpf"
             label="CPF"
@@ -112,7 +114,8 @@ export default function PatientForm({ patient }: { patient?: Patient }) {
 
       <FormSection title="Contato" description="Como falar com o paciente.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+          <MaskedField
+            mask="phone"
             id="phone"
             name="phone"
             type="tel"

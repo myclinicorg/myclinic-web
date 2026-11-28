@@ -1,5 +1,6 @@
 import { type AddressField, UFS } from '@/app/lib/definitions';
 import { SelectField, TextField } from '@/app/ui/form-fields';
+import MaskedField from '@/app/ui/masked-field';
 
 export default function AddressFields({
   values,
@@ -11,7 +12,8 @@ export default function AddressFields({
   return (
     <div className="grid gap-4 sm:grid-cols-6">
       <div className="sm:col-span-2">
-        <TextField
+        <MaskedField
+          mask="zipCode"
           id="zipCode"
           name="zipCode"
           label="CEP"

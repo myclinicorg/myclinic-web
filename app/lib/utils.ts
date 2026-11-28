@@ -74,6 +74,42 @@ export const formatPhone = (phone: string) =>
 export const formatZipCode = (zipCode: string) =>
   zipCode.replace(/^(\d{5})(\d{3})$/, '$1-$2');
 
+function applyPattern(value: string, pattern: string) {
+  const digits = value.replace(/\D/g, '');
+  let result = '';
+  let index = 0;
+  for (const char of pattern) {
+    if (index >= digits.length) break;
+    result += char === '0' ? digits[index++] : char;
+  }
+  return result;
+}
+
+export function maskCurrency(value: string) {
+  const digits = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  if (!digits) return '';
+  return (Number(digits.slice(0, 11)) / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+export const MASKS = {
+  currency: maskCurrency,
+  cpf: (value: string) => applyPattern(value, '000.000.000-00'),
+  cnpj: (value: string) => applyPattern(value, '00.000.000/0000-00'),
+  zipCode: (value: string) => applyPattern(value, '00000-000'),
+  phone: (value: string) =>
+    applyPattern(
+      value,
+      value.replace(/\D/g, '').length > 10
+        ? '(00) 00000-0000'
+        : '(00) 0000-0000',
+    ),
+};
+
+export type Mask = keyof typeof MASKS;
+
 export function isValidCpf(cpf: string) {
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) {
     return false;
