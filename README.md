@@ -31,6 +31,7 @@ A aplicação sobe em `http://localhost:3001`.
 | Variável  | Descrição                                           |
 | --------- | --------------------------------------------------- |
 | `API_URL` | URL da MyClinic API, usada pelo servidor do Next.js |
+| `PROXY_SECRET` | Opcional. Mesmo valor da `PROXY_SECRET` da API: com ela, o servidor do Next.js repassa o IP do usuário (`X-Forwarded-For`) para o limite de requisições da API |
 
 ## Scripts
 
