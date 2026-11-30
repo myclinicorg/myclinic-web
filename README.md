@@ -32,6 +32,12 @@ A aplicação sobe em `http://localhost:3001`.
 | --------- | --------------------------------------------------- |
 | `API_URL` | URL da MyClinic API, usada pelo servidor do Next.js |
 
+## Deploy
+
+O app roda na [Vercel](https://vercel.com) (plano Hobby), com a API no Render (ver o README da MyClinic API). Importe o repositório
+na Vercel (o framework Next.js é detectado sozinho) e defina `API_URL` (URL da API no Render) e `PROXY_SECRET` (mesmo valor da API).
+A Vercel serve tudo em HTTPS, exigido pelo cookie de sessão (`secure`).
+
 ## Scripts
 
 | Comando                       | Descrição                              |
