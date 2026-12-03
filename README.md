@@ -26,6 +26,8 @@ npm run dev
 
 A aplicação sobe em `http://localhost:3001`.
 
+Para entrar, use a conta de demonstração criada por `npx prisma db seed` na API: `demo@myclinic.local` / `myclinic-demo-2026` (só no ambiente local).
+
 ## Variáveis de ambiente
 
 | Variável  | Descrição                                           |
@@ -34,6 +36,11 @@ A aplicação sobe em `http://localhost:3001`.
 | `PROXY_SECRET` | Opcional. Mesmo valor da `PROXY_SECRET` da API: com ela, o servidor do Next.js repassa o IP do usuário (`X-Forwarded-For`) para o limite de requisições da API |
 
 ## Deploy
+
+- **App web:** https://myclinic-web.vercel.app
+- **API:** https://myclinic-api-wivy.onrender.com ([repositório](https://github.com/myclinicorg/myclinic-api))
+
+O navegador acessa só o app web; o servidor do Next.js chama a API pela variável `API_URL`. O banco é PostgreSQL, no Neon.
 
 O app roda na [Vercel](https://vercel.com) (plano Hobby), com a API no Render (ver o README da MyClinic API). Importe o repositório
 na Vercel (o framework Next.js é detectado sozinho) e defina `API_URL` (URL da API no Render) e `PROXY_SECRET` (mesmo valor da API).
