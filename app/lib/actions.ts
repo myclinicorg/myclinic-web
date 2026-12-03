@@ -85,7 +85,18 @@ export async function authenticate(
     redirect('/painel/clinica');
   }
   const redirectTo = String(formData.get('redirectTo') ?? '');
-  redirect(/^\/painel(\/|\?|$)/.test(redirectTo) ? redirectTo : '/painel');
+  redirect(toPanelPath(redirectTo));
+}
+
+function toPanelPath(redirectTo: string) {
+  const base = 'http://localhost';
+  const url = new URL(
+    URL.canParse(redirectTo, base) ? redirectTo : '/painel',
+    base,
+  );
+  return url.origin === base && /^\/painel(\/|$)/.test(url.pathname)
+    ? url.pathname + url.search
+    : '/painel';
 }
 
 export async function signup(
